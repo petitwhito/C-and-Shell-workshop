@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -12,9 +13,22 @@ void vector_destroy(struct vector *v)
 
 struct vector *vector_reset(struct vector *v, size_t n)
 {
-    v->data = realloc(v->data, sizeof(int));
-    if (!v->data)
+    if (!v)
         return NULL;
+    if (n > SIZE_MAX / sizeof(int))
+        return NULL;
+    if (n == 0)
+    {
+        free(v->data);
+        v->data = NULL;
+        v->capacity = 0;
+        v->size = 0;
+        return v;
+    }
+    int *data = realloc(v->data, n * sizeof(int));
+    if (!data)
+        return NULL;
+    v->data = data;
     v->capacity = n;
     v->size = 0;
     return v;
