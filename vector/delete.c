@@ -6,6 +6,8 @@
 
 void vector_destroy(struct vector *v)
 {
+    if (!v)
+        return;
     free(v->data);
     free(v);
 }
