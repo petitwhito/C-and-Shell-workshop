@@ -9,6 +9,9 @@ char *throw(char *s)
 
 char *my_itoa(int value, char *s)
 {
+    if (!s)
+        return NULL;
+
     if (value == 0)
     {
         return throw(s);
@@ -16,19 +19,26 @@ char *my_itoa(int value, char *s)
 
     int i = 0;
     int sign = 0;
+    unsigned int magnitude;
     if (value < 0)
     {
         s[0] = '-';
         i++;
         sign = 1;
-        value = -value;
+        /* Negating INT_MIN would overflow a signed int; compute the
+        ** magnitude in unsigned arithmetic, where it always fits. */
+        magnitude = 0u - (unsigned int)value;
     }
-    while (value != 0)
+    else
     {
-        int r = value % 10;
-        s[i] = r + '0';
+        magnitude = (unsigned int)value;
+    }
+    while (magnitude != 0)
+    {
+        unsigned int r = magnitude % 10;
+        s[i] = (char)(r + '0');
         i++;
-        value = value / 10;
+        magnitude = magnitude / 10;
     }
     int j = i - 1;
     if (sign)
