@@ -10,6 +10,8 @@ size_t fifo_size(struct fifo *fifo)
 
 void fifo_push(struct fifo *fifo, int elt)
 {
+    if (!fifo)
+        return;
     struct list *temp = malloc(sizeof(struct list));
     if (!temp)
     {
@@ -24,8 +26,8 @@ void fifo_push(struct fifo *fifo, int elt)
         fifo->tail = temp;
         return;
     }
-    temp->next = NULL;
     fifo->tail->next = temp;
+    fifo->tail = temp;
     fifo->size++;
 }
 
@@ -42,6 +44,8 @@ void fifo_pop(struct fifo *fifo)
     }
     struct list *temp = fifo->head;
     fifo->head = temp->next;
+    if (!fifo->head)
+        fifo->tail = NULL;
     free(temp);
     fifo->size--;
 }
