@@ -27,21 +27,27 @@ struct hash_map *hash_map_init(size_t size)
 bool hash_map_insert(struct hash_map *hash_map, const char *key, char *value,
                      bool *updated)
 {
-    if (!hash_map || hash_map->size == 0)
+    if (!hash_map || !key || hash_map->size == 0)
         return false;
 
     size_t hash_value = hash(key);
 
     hash_value = hash_value % hash_map->size;
 
-    if (hash_map->data[hash_value]
-        && strcmp(hash_map->data[hash_value]->key, key) == 0)
+    /* The key may sit anywhere in the bucket chain, not only at its head:
+       scan the whole chain before deciding this is a new key, otherwise
+       a colliding key inserted earlier gets a duplicate pair. */
+    for (struct pair_list *tmp = hash_map->data[hash_value]; tmp;
+         tmp = tmp->next)
     {
-        hash_map->data[hash_value]->key = key;
-        hash_map->data[hash_value]->value = value;
-        if (updated)
-            *updated = true;
-        return true;
+        if (strcmp(tmp->key, key) == 0)
+        {
+            tmp->key = key;
+            tmp->value = value;
+            if (updated)
+                *updated = true;
+            return true;
+        }
     }
 
     struct pair_list *add = malloc(sizeof(struct pair_list));
@@ -109,7 +115,7 @@ void hash_map_dump(struct hash_map *hash_map)
 
 const char *hash_map_get(const struct hash_map *hash_map, const char *key)
 {
-    if (!hash_map)
+    if (!hash_map || !key)
         return NULL;
     for (size_t i = 0; i < hash_map->size; i++)
     {
@@ -126,8 +132,8 @@ const char *hash_map_get(const struct hash_map *hash_map, const char *key)
 
 bool hash_map_remove(struct hash_map *hash_map, const char *key)
 {
-    if (!hash_map)
-        return NULL;
+    if (!hash_map || !key)
+        return false;
     for (size_t i = 0; i < hash_map->size; i++)
     {
         if (!hash_map->data[i])
