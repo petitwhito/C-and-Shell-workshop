@@ -36,8 +36,8 @@ int pop(struct heap *heap)
     assert(heap->size > 0);
 
     int root = heap->array[0];
-    heap->array[0] = heap->array[heap->size];
-    heap->array[heap->size] = root;
+    heap->array[0] = heap->array[heap->size - 1];
+    heap->array[heap->size - 1] = root;
 
     heap->size--;
     heapi(heap, 0);
